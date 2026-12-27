@@ -1,0 +1,11 @@
+# Environment variables
+.env
+
+# Data and Excel files (case-insensitive patterns)
+*.csv
+*.CSV
+*.xls
+*.xlsx
+
+# Pickle model/data files
+*.pkl
