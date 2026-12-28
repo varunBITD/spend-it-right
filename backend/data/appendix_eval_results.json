@@ -1,6 +1,6 @@
 {
-  "generated_at": "2026-12-28T02:59:10.463703",
-  "elapsed_seconds": 178.6,
+  "generated_at": "2026-12-28T03:44:14.619060",
+  "elapsed_seconds": 242.2,
   "db_path": "data/spend_it_right_youniverse.db",
   "split_config_summary": {
     "source": "https://huggingface.co/datasets/matcav/youniverse",
@@ -39,60 +39,68 @@
       "log_days_since_last",
       "posts_last_28d",
       "log_recent_growth",
-      "category_enc"
+      "category_enc",
+      "last_vs_usual",
+      "last3_vs_usual",
+      "log_views_slope",
+      "recent_hit_rate",
+      "usual_vs_long",
+      "long_std_log",
+      "engagement_change",
+      "log_span_10"
     ],
-    "conformal_q": 0.19953286965238304,
+    "conformal_q": 0.19412975209387962,
     "baseline_p10": -1.2733399613199528,
     "baseline_p90": 1.5903521728374426,
     "baseline_interval_width": 2.8636921341573953,
-    "raw_coverage_test_seen": 0.729454668815198,
+    "raw_coverage_test_seen": 0.7280128911881943,
     "seen_later_posts": {
       "n_posts": 11791,
       "n_creators": 435,
-      "mae_model": 0.8750286952424406,
+      "mae_model": 0.8537076742902971,
       "mae_usual_baseline": 0.8819748736443694,
       "bootstrap_vs_usual": {
-        "mean_improvement": 0.006946178401928704,
-        "ci_95_low": -0.008879468860174095,
-        "ci_95_high": 0.020794533619875318,
-        "clear_win": false
+        "mean_improvement": 0.028267199354072358,
+        "ci_95_low": 0.016765915930121954,
+        "ci_95_high": 0.040220858865015724,
+        "clear_win": true
       },
-      "coverage_80": 0.8050207785599186,
-      "mean_interval_width": 2.766069881176514,
+      "coverage_80": 0.8041726740734458,
+      "mean_interval_width": 2.7390297305414406,
       "narrower_than_baseline": true
     },
     "unseen_full_history": {
       "n_posts": 1481,
       "n_creators": 48,
-      "mae_model": 0.7561291509566718,
+      "mae_model": 0.7424909749341801,
       "mae_usual_baseline": 0.7508233627426245,
       "bootstrap_vs_usual": {
-        "mean_improvement": -0.0053057882140472926,
-        "ci_95_low": -0.025596357223881646,
-        "ci_95_high": 0.015615236592469543,
+        "mean_improvement": 0.008332387808444313,
+        "ci_95_low": -0.008641181460765462,
+        "ci_95_high": 0.028299521070004875,
         "clear_win": false
       },
-      "coverage_80": 0.8311951384199865,
-      "mean_interval_width": 2.6761668435141095,
+      "coverage_80": 0.8453747467927076,
+      "mean_interval_width": 2.695211467666539,
       "narrower_than_baseline": true
     },
     "unseen_3post_cold_start": {
       "n_posts": 1481,
       "n_creators": 48,
-      "mae_model": 0.7744059614263872,
+      "mae_model": 0.7754282454030258,
       "mae_usual_baseline": 0.7508233627426245,
       "bootstrap_vs_usual": {
-        "mean_improvement": -0.02358259868376272,
-        "ci_95_low": -0.04919561002252266,
-        "ci_95_high": 0.003415801396509882,
+        "mean_improvement": -0.024604882660401423,
+        "ci_95_low": -0.05060128456811104,
+        "ci_95_high": -0.0033818025411362345,
         "clear_win": false
       },
-      "coverage_80": 0.7488183659689399,
-      "mean_interval_width": 2.415271038811142,
+      "coverage_80": 0.7825793382849426,
+      "mean_interval_width": 2.7210282211692993,
       "narrower_than_baseline": true
     },
-    "combined_test_coverage_80": 0.8079415310427969,
-    "combined_test_width": 2.7560377534807623,
+    "combined_test_coverage_80": 0.8087703435804702,
+    "combined_test_width": 2.7341401248062294,
     "coverage_in_target_75_85": true,
     "narrower_than_baseline": true
   },
@@ -298,7 +306,7 @@
         "planner_baseline_no_agents": 4095305,
         "ablation_no_trend_scout": 1961093,
         "ablation_no_influencer_intel": 1961093,
-        "ablation_no_campaign_auditor": 3839160
+        "ablation_no_campaign_auditor": 4095305
       },
       {
         "date": "2019-09-05",
@@ -308,7 +316,7 @@
         "planner_baseline_no_agents": 1959609,
         "ablation_no_trend_scout": 2501544,
         "ablation_no_influencer_intel": 2546748,
-        "ablation_no_campaign_auditor": 1959609
+        "ablation_no_campaign_auditor": 1972625
       },
       {
         "date": "2019-09-12",
@@ -347,7 +355,7 @@
       "planner_baseline_no_agents": 11410188,
       "ablation_no_trend_scout": 12403989,
       "ablation_no_influencer_intel": 12155369,
-      "ablation_no_campaign_auditor": 11447255
+      "ablation_no_campaign_auditor": 11716416
     },
     "beats_most_followed": true,
     "beats_planner_baseline": true

@@ -78,8 +78,8 @@ def _fit_regressor(loss: str, X_train: np.ndarray, y_train: np.ndarray, alpha: O
     if HAS_LIGHTGBM:
         if loss == "median":
             m = lgb.LGBMRegressor(
-                objective="regression_l1", n_estimators=400, learning_rate=0.05,
-                num_leaves=31, min_child_samples=30, subsample=0.8, colsample_bytree=0.8,
+                objective="regression_l1", n_estimators=600, learning_rate=0.01,
+                num_leaves=15, min_child_samples=100, subsample=0.8, colsample_bytree=0.8,
                 random_state=42, verbosity=-1,
             )
         else:

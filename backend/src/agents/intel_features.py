@@ -30,6 +30,14 @@ NUMERIC_FEATURES = [
     "posts_last_28d",
     "log_recent_growth",
     "category_enc",
+    "last_vs_usual",
+    "last3_vs_usual",
+    "log_views_slope",
+    "recent_hit_rate",
+    "usual_vs_long",
+    "long_std_log",
+    "engagement_change",
+    "log_span_10",
 ]
 
 def make_numeric_row(
@@ -58,6 +66,10 @@ def make_numeric_row(
     growth = (float(np.mean(r4)) + 1.0) / (float(np.mean(p4)) + 1.0) if (r4 and p4) else 1.0
     growth = float(np.clip(growth, 0.05, 20.0))
 
+    usual_log = np.median(log10)
+    long_log = np.log1p(np.asarray(hist_60_vals, dtype=float)) if len(hist_60_vals) else log10
+    slope = np.polyfit(np.arange(len(log10)), log10, 1)[0] if len(log10) > 1 else 0.0
+
     return np.array([
         np.log1p(med10),
         np.log1p(mean10),
@@ -73,4 +85,12 @@ def make_numeric_row(
         float(recent_28d_count),
         float(np.log(growth)),
         float(CAT_MAP.get((category or "").lower(), 12)),
+        log10[-1] - usual_log,
+        np.median(log10[-3:]) - usual_log,
+        slope,
+        np.mean(log10 > np.median(long_log)),
+        usual_log - np.median(long_log),
+        np.std(long_log),
+        engs[-3:].mean() - engs.mean(),
+        np.log1p(max(0, (hist_10[-1][0] - hist_10[0][0]).days)),
     ], dtype=float)
