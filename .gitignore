@@ -1,16 +1,13 @@
-.env
-.venv/
-data/
 __pycache__/
-*.xlsx
-# Environment variables
+*.pyc
+node_modules/
+frontend/dist/
+.venv/
 .env
-
-# Data and Excel files (case-insensitive patterns)
+backend/data/*.db
+backend/models/*.pkl
+*.pkl
 *.csv
 *.CSV
 *.xls
 *.xlsx
-
-# Pickle model/data files
-*.pkl
