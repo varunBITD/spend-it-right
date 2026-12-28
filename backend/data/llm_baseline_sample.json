@@ -182,7 +182,7 @@
       ],
       "usual_result": 7657.5,
       "actual_result": 7943,
-      "actual_log_ratio": 0.03660078462039989
+      "actual_log_ratio": 0.03660078462039988
     },
     {
       "split": "test_seen",
