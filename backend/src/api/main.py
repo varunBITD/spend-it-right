@@ -100,6 +100,7 @@ class PlanRequest(BaseModel):
     brief_id: int
     plan_date: Optional[datetime] = None
     budget: Optional[int] = None
+    exclude_creator_ids: List[int] = []
 
 
 class AllocationResponse(BaseModel):
@@ -220,6 +221,23 @@ def list_briefs(db: Session = Depends(get_db)):
     return [_serialize_brief(b) for b in db.query(CampaignBrief).order_by(CampaignBrief.created_at.desc()).all()]
 
 
+@app.put("/briefs/{brief_id}", response_model=BriefResponse)
+def update_brief(brief_id: int, brief: BriefCreate, db: Session = Depends(get_db)):
+    db_brief = db.query(CampaignBrief).filter(CampaignBrief.id == brief_id).first()
+    if not db_brief:
+        raise HTTPException(status_code=404, detail="Brief not found")
+    db_brief.name = brief.name
+    db_brief.brand = brief.brand
+    db_brief.goal = brief.goal
+    db_brief.audience = brief.audience
+    db_brief.topics = json.dumps(brief.topics)
+    db_brief.avoid_topics = json.dumps(brief.avoid_topics)
+    db_brief.budget = brief.budget
+    db.commit()
+    db.refresh(db_brief)
+    return _serialize_brief(db_brief)
+
+
 @app.get("/briefs/{brief_id}", response_model=BriefResponse)
 def get_brief(brief_id: int, db: Session = Depends(get_db)):
     brief = db.query(CampaignBrief).filter(CampaignBrief.id == brief_id).first()
@@ -235,7 +253,8 @@ def generate_plan(request: PlanRequest, db: Session = Depends(get_db)):
         brief_id=request.brief_id,
         plan_date=plan_date,
         budget=request.budget,
-        session=db
+        session=db,
+        exclude_creator_ids=request.exclude_creator_ids
     )
     if not result["success"]:
         raise HTTPException(status_code=500, detail=result["error"])
