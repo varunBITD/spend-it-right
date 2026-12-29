@@ -151,7 +151,7 @@ export function BriefForm() {
     try {
       const res = await axios.post('/api/plans/generate', {
         brief_id: parseInt(briefId),
-        plan_date: '2019-09-15T00:00:00',
+        // Let the backend use the current date unless a historical evaluation is explicitly requested.
         budget: formData.budget,
       })
       navigate(`/plan/${res.data.plan.id || 'latest'}`)
