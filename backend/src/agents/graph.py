@@ -34,6 +34,7 @@ class AgentState:
     brief_id: int
     plan_date: datetime
     budget: Optional[int] = None
+    exclude_creator_ids: Optional[list] = None
     brief: Optional[CampaignBrief] = None
     trend_forecasts: Optional[List] = None
     eligible_creators: Optional[List] = None
@@ -91,7 +92,8 @@ def run_planner(state: AgentState, session: Session) -> AgentState:
         auditor = create_campaign_auditor_agent(session)
         planner = create_planner_agent(session, scout, intel, auditor)
 
-        state.final_plan = planner.generate_plan(state.brief, state.plan_date, state.budget)
+        state.final_plan = planner.generate_plan(state.brief, state.plan_date, state.budget,
+                                               state.exclude_creator_ids)
         logger.info(f"Plan generated: {len(state.final_plan.allocations)} allocations, {state.final_plan.total_allocated:,} spent")
     except Exception as e:
         state.error = f"Planner failed: {e}"
@@ -183,7 +185,8 @@ def run_plan_generation(
     brief_id: int,
     plan_date: datetime,
     budget: Optional[int] = None,
-    session: Session = None
+    session: Session = None,
+    exclude_creator_ids: Optional[list] = None
 ) -> Dict[str, Any]:
     """Run the complete plan generation workflow."""
     if session is None:
@@ -199,7 +202,8 @@ def run_plan_generation(
     initial_state = AgentState(
         brief_id=brief_id,
         plan_date=plan_date,
-        budget=budget
+        budget=budget,
+        exclude_creator_ids=exclude_creator_ids
     )
 
     workflow = create_workflow(session)

@@ -297,6 +297,8 @@ class Planner:
         remaining_budget = budget
         mega_count = 0  # Creators with 1M+ followers
         used_creators = 0
+        # buy the most expected views per rupee first
+        assessments = sorted(assessments, key=lambda a: a.predicted_views / max(1, a.price_per_post), reverse=True)
 
         for i, assess in enumerate(assessments):
             # Check constraints
@@ -420,7 +422,8 @@ class Planner:
         self,
         brief: CampaignBrief,
         as_of_date: datetime,
-        budget: Optional[int] = None
+        budget: Optional[int] = None,
+        exclude_creator_ids: Optional[List[int]] = None
     ) -> PlanOutput:
         """Main entry point: generate complete spending plan."""
         budget = budget or brief.budget
@@ -431,6 +434,8 @@ class Planner:
 
         # Step 2: Get eligible creators
         eligible = self.get_eligible_creators(brief, as_of_date)
+        excluded = set(exclude_creator_ids or [])  # removed by the manager
+        eligible = [c for c in eligible if c.id not in excluded]
         logger.info(f"Found {len(eligible)} eligible creators")
 
         # Step 3: Assess all creators with three agents
