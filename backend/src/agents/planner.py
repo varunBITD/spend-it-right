@@ -297,6 +297,8 @@ class Planner:
         remaining_budget = budget
         mega_count = 0  # Creators with 1M+ followers
         used_creators = 0
+        # buy the most expected views per rupee first
+        assessments = sorted(assessments, key=lambda a: a.predicted_views / max(1, a.price_per_post), reverse=True)
 
         for i, assess in enumerate(assessments):
             # Check constraints
