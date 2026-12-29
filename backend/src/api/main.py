@@ -100,6 +100,7 @@ class PlanRequest(BaseModel):
     brief_id: int
     plan_date: Optional[datetime] = None
     budget: Optional[int] = None
+    exclude_creator_ids: List[int] = []
 
 
 class AllocationResponse(BaseModel):
@@ -235,7 +236,8 @@ def generate_plan(request: PlanRequest, db: Session = Depends(get_db)):
         brief_id=request.brief_id,
         plan_date=plan_date,
         budget=request.budget,
-        session=db
+        session=db,
+        exclude_creator_ids=request.exclude_creator_ids
     )
     if not result["success"]:
         raise HTTPException(status_code=500, detail=result["error"])

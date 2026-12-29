@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { ArrowLeft, Users, TrendingUp, AlertCircle, ChevronDown, ChevronUp, MessageSquare, Loader2, Download, RefreshCw } from 'lucide-react'
 import axios from 'axios'
+import { CampaignEditor } from './CampaignEditor'
 
 interface Allocation {
   creator_id: number
@@ -51,6 +52,31 @@ export function PlanView() {
   const [followupQuestion, setFollowupQuestion] = useState('')
   const [followupLoading, setFollowupLoading] = useState(false)
   const [followupHistory, setFollowupHistory] = useState<FollowupResponse[]>([])
+
+  const [removed, setRemoved] = useState<any[]>([])
+  const [updating, setUpdating] = useState(false)
+  const [editError, setEditError] = useState('')
+
+  const handleUpdate = async (budget: number, out: any[]) => {
+    if (!plan) return
+    setUpdating(true)
+    setEditError('')
+    try {
+      const res = await axios.post('/api/plans/generate', {
+        brief_id: plan.brief_id,
+        plan_date: plan.plan_date,
+        budget,
+        exclude_creator_ids: out.map(c => c.creator_id),
+      })
+      setRemoved(out)
+      setFollowupHistory([])
+      navigate(`/plan/${res.data.plan.id}`)
+    } catch (err: any) {
+      setEditError(err.response?.data?.detail || 'Could not update the plan')
+    } finally {
+      setUpdating(false)
+    }
+  }
 
   useEffect(() => {
     if (planId && planId !== 'latest') {
@@ -122,6 +148,7 @@ export function PlanView() {
         brief_id: plan.brief_id,
         plan_date: plan.plan_date,
         budget: plan.total_budget,
+        exclude_creator_ids: removed.map(c => c.creator_id),
       })
       if (res.data.plan) {
         setPlan(res.data.plan)
@@ -206,6 +233,10 @@ export function PlanView() {
           <p className="text-3xl font-bold text-blue-600 mt-1">{formatNumber(totalExpectedViews)}</p>
         </div>
       </div>
+
+      {editError && <p className="text-red-600 text-sm">{editError}</p>}
+      <CampaignEditor totalBudget={plan.total_budget} creators={plan.allocations}
+        removed={removed} busy={updating} onUpdate={handleUpdate} />
 
       <div className="card">
         <div className="flex items-center justify-between mb-4">
