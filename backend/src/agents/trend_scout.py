@@ -97,8 +97,7 @@ class TrendScout:
         if df.empty or len(df) < 4:
             return None
 
-        recent_cutoff = as_of_date - timedelta(weeks=4)
-        recent_posts = df[df['ds'] >= recent_cutoff]['y'].sum()
+        recent_posts = df.tail(4)['y'].sum()
 
         if HAS_PROPHET:
             try:
@@ -115,7 +114,8 @@ class TrendScout:
                 future = model.make_future_dataframe(periods=forecast_weeks, freq='W-MON')
                 forecast = model.predict(future)
 
-                forecast_future = forecast[forecast['ds'] >= as_of_date].head(forecast_weeks)
+                last_observed_date = df['ds'].max()
+                forecast_future = forecast[forecast['ds'] > last_observed_date].head(forecast_weeks)
                 forecast_4w = forecast_future['yhat'].sum()
                 conf_lower = forecast_future['yhat_lower'].sum()
                 conf_upper = forecast_future['yhat_upper'].sum()

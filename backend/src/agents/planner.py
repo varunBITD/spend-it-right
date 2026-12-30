@@ -144,45 +144,22 @@ class Planner:
 
         brief_set = {t.lower() for t in brief_topics}
         avoid_set = {a.lower() for a in avoid_topics}
+#        # Build a weighted map of useful trending topics.
+        ignored_topics = {
+            "viral", "trending", "fyp", "ad", "ads",
+            "advertisement", "advertising", "spot"
+        }
 
-        # Match brief by category OR recent post hashtags, and exclude avoid topics
-        filtered = []
-        for c in creators:
-            recent_posts = self.session.query(Post).filter(
-                Post.creator_id == c.id,
-                Post.posted_at >= cutoff,
-                Post.posted_at < as_of_date
-            ).all()
+        trend_topic_weights = {}
 
-            has_avoid = False
-            matches_brief = (not brief_set) or ((c.category or "").lower() in brief_set)
-            for p in recent_posts:
-                try:
-                    tags = [t.lower() for t in (json.loads(p.hashtags) if p.hashtags else [])]
-                except Exception:
-                    tags = []
-                if any(t in avoid_set for t in tags):
-                    has_avoid = True
-                    break
-                if not matches_brief and any(t in brief_set for t in tags):
-                    matches_brief = True
+        for forecast in trend_forecasts[:50]:
+            topic = str(forecast.topic).lower().strip().replace("#", "")
 
-            if not has_avoid and matches_brief:
-                filtered.append(c)
+            if not topic or topic in ignored_topics:
+                continue
 
-        return filtered
-
-    def assess_creators(
-        self,
-        creators: List[Creator],
-        brief: CampaignBrief,
-        as_of_date: datetime,
-        trend_forecasts: List[TopicForecast]
-    ) -> List[CreatorAssessment]:
-        """Run all three agents on eligible creators."""
-        brief_topics = json.loads(brief.topics) if brief.topics else []
-        trend_topics_set = set(f.topic for f in trend_forecasts[:20])  # Top 20 trending
-
+            growth = float(forecast.growth_rate or 1.0)
+            trend_topic_weights[topic] = max(0.1, min(growth, 3.0))
         creator_ids = [c.id for c in creators]
 
         # Run Influencer Intel predictions
@@ -213,10 +190,20 @@ class Planner:
                 except:
                     pass
 
-            trend_overlap = len(creator_topics & trend_topics_set)
-            trend_score = min(1.0, trend_overlap / max(1, len(trend_topics_set)) * 3)  # Boost
+                  # Remove generic hashtags before matching trends.
+            creator_topics = {
+                str(t).lower().strip().replace("#", "")
+                for t in creator_topics
+                if str(t).lower().strip().replace("#", "") not in ignored_topics
+            }
 
-            # Influencer Intel data
+            matched_topics = creator_topics & set(trend_topic_weights)
+
+            matched_weight = sum(
+                trend_topic_weights[t] for t in matched_topics
+            )
+
+            trend_score = min(1.0, matched_weight / 3.0)            # Influencer Intel data
             pred_views = intel.predicted_views if intel else creator.follower_count * 0.1
             pred_low = intel.lower_80 if intel else pred_views * 0.5
             pred_high = intel.upper_80 if intel else pred_views * 1.5

@@ -130,9 +130,10 @@ export function BriefForm() {
         topics: formData.topics.split(',').map(t => t.trim()).filter(Boolean),
         avoid_topics: formData.avoid_topics.split(',').map(t => t.trim()).filter(Boolean),
       }
-      const res = await axios.post('/api/briefs', payload)
-      setSuccess(`Brief "${res.data.name}" created!`)
-      navigate(`/brief?brief_id=${res.data.id}`)
+      const res = briefId ? await axios.put('/api/briefs/' + briefId, payload) : await axios.post('/api/briefs', payload)
+      setSuccess('Brief ' + res.data.name + (briefId ? ' updated successfully.' : ' created successfully.'))
+      await fetchBriefs()
+      if (!briefId) navigate('/brief?brief_id=' + res.data.id)
     } catch (err: any) {
       setError(err.response?.data?.detail || 'Failed to create brief')
     } finally {
