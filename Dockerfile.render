@@ -1,0 +1,18 @@
+FROM node:20-slim AS web
+WORKDIR /web
+COPY frontend/package*.json ./
+RUN npm ci
+COPY frontend/ ./
+RUN npm run build
+
+FROM python:3.14-slim
+WORKDIR /app
+RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 curl && rm -rf /var/lib/apt/lists/*
+COPY backend/requirements.deploy.txt ./
+RUN pip install --no-cache-dir -r requirements.deploy.txt
+COPY backend/ ./backend/
+RUN curl -fsSL https://github.com/varunBITD/spend-it-right/releases/download/appdata-v1/appdata.tar.gz | tar -xz -C backend
+COPY --from=web /web/dist ./frontend_dist
+ENV SPEND_IT_RIGHT_DB=data/spend_it_right_youniverse.db
+WORKDIR /app/backend
+CMD ["sh", "-c", "uvicorn src.api.main:app --host 0.0.0.0 --port ${PORT:-10000} --workers 1"]
