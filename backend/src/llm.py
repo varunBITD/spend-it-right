@@ -142,32 +142,61 @@ class LLMClient:
                 pass
 
         # Deterministic offline parser
-        low = raw_text.lower()
-        nums = re.findall(r"(?:₹|rs\.?|inr)?\s*([\d,]+)", low)
-        budget = default_budget
-        for n in nums:
-            val = int(n.replace(",", ""))
-            if val >= 50_000:
-                budget = val
-                break
-        known_topics = [
-            "gaming", "tech", "review", "entertainment", "music", "vlog",
-            "skincare", "beauty", "fitness", "cooking", "education", "comedy", "sports",
-        ]
-        topics = [t for t in known_topics if t in low] or ["gaming", "entertainment"]
-        avoid = [t for t in ["violent", "adult", "medical", "nsfw", "extreme dieting"] if t in low]
-        goal = "launch awareness" if "launch" in low or "awareness" in low else ("repeat purchase" if "repeat" in low else "reach")
-        return {
-            "name": raw_text.strip()[:60] or "Campaign Brief",
-            "brand": "Brand",
-            "goal": goal,
-            "audience": raw_text.strip()[:160],
-            "topics": topics,
-            "avoid_topics": avoid,
-            "budget": budget,
-            "_llm_meta": {
-                "model": res["model"],
-                "cost_usd": res["cost_usd"],
-                "latency_ms": res["latency_ms"],
-            },
-        }
+        return parse_goal(raw_text, default_budget)
+
+
+# product words on the left suggest the creator topics on the right
+TOPIC_GROUPS = {
+    ("gaming", "game", "gamer", "headset", "esports", "console"): ["gaming", "headset", "tech", "review", "esports", "streamer"],
+    ("tech", "phone", "laptop", "app", "gadget", "software", "earbuds"): ["tech", "technology", "review"],
+    ("sunscreen", "skincare", "skin", "beauty", "makeup", "cosmetic", "cosmetics"): ["skincare", "beauty", "makeup", "outdoor"],
+    ("fitness", "protein", "gym", "workout", "health"): ["fitness", "protein", "healthy", "workout"],
+    ("food", "snack", "cooking", "recipe", "kitchen", "drink"): ["cooking", "food", "recipe", "snack"],
+    ("course", "education", "study", "learning", "exam"): ["education", "study", "learning"],
+    ("fashion", "clothing", "shoes", "style"): ["fashion", "style"],
+    ("music", "song", "album"): ["music"],
+    ("sport", "sports", "cricket", "football"): ["sports"],
+    ("travel", "hotel", "trip"): ["travel"],
+    ("car", "bike", "vehicle"): ["cars", "bike", "auto"],
+    ("pet", "dog", "cat"): ["pets", "animals"],
+    ("comedy", "funny"): ["comedy"],
+}
+
+
+def parse_goal(raw_text: str, default_budget: int = 1_000_000) -> Dict[str, Any]:
+    """Read topics, budget and things to avoid from a sentence, without a language model."""
+    text = raw_text.strip()
+    low = text.lower()
+    # words after "avoid ..." must not count as topics
+    avoided = " ".join(re.findall(r"(?:avoid|exclude|without)\s+([^.;]+)", low))
+    wanted = re.sub(r"(?:avoid|exclude|without)\s+[^.;]+", " ", low)
+    words = set(re.findall(r"[a-z]+", wanted))
+
+    topics: List[str] = []
+    for triggers, group in TOPIC_GROUPS.items():
+        if any(t in words or t + "s" in words for t in triggers):
+            topics += [g for g in group if g not in topics]
+
+    budget = default_budget
+    units = {"lakh": 100_000, "lakhs": 100_000, "lac": 100_000, "l": 100_000,
+             "k": 1_000, "thousand": 1_000, "crore": 10_000_000, "cr": 10_000_000}
+    for number, unit in re.findall(r"(\d[\d,]*(?:\.\d+)?)\s*(lakhs|lakh|lac|crore|cr|thousand|k|l)?\b", low):
+        value = int(float(number.replace(",", "")) * units.get(unit, 1))
+        if value >= 10_000:
+            budget = value
+            break
+
+    avoid = [a for a in ["violent", "adult", "medical", "nsfw", "gambling", "alcohol", "politics"] if a in avoided]
+    if "diet" in avoided:
+        avoid.append("extreme_dieting")
+    goal = ("repeat_purchase" if "repeat" in low else
+            "awareness" if "launch" in low or "awareness" in low else "reach")
+    return {
+        "name": text[:60] or "Campaign",
+        "brand": "Brand",
+        "goal": goal,
+        "audience": text[:300],
+        "topics": topics,
+        "avoid_topics": avoid,
+        "budget": budget,
+    }
