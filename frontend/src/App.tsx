@@ -12,7 +12,7 @@ function App() {
         <aside className="sidebar">
           <Link to="/" className="brand-lockup">
             <span className="brand-mark"><Sparkles size={21} /></span>
-            <span><strong>spend it right</strong><small>CREATOR INTELLIGENCE</small></span>
+            <span><strong>Spend IT Right</strong><small>CREATOR INTELLIGENCE</small></span>
           </Link>
           <div className="nav-label">WORKSPACE</div>
           <nav className="side-nav">
