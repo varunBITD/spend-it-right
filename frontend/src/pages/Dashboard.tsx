@@ -35,7 +35,7 @@ export function Dashboard() {
         <div className="relative z-10 max-w-2xl">
           <div className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5 text-xs font-semibold text-indigo-100"><Sparkles size={14}/> MULTI-AGENT CAMPAIGN INTELLIGENCE</div>
           <h1 className="mt-5 text-3xl md:text-4xl font-extrabold leading-tight">Make every creator<br/>budget decision count.</h1>
-          <p className="mt-3 max-w-xl text-sm md:text-base leading-6 text-indigo-100">Build a campaign brief, evaluate creator opportunities, and generate a data-informed spending plan with three specialised agents.</p>
+          <p className="mt-3 max-w-xl text-sm md:text-base leading-6 text-indigo-100">Build a campaign brief, evaluate creators' opportunities, and generate a data-informed spending plan with three specialised agents.</p>
           <Link to="/brief" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-bold text-indigo-800 shadow-lg hover:bg-indigo-50">Create a campaign <ArrowUpRight size={17}/></Link>
         </div>
         <div className="pointer-events-none absolute -right-12 -bottom-24 h-80 w-80 rounded-full border border-white/10"/><div className="pointer-events-none absolute right-16 -bottom-36 h-80 w-80 rounded-full border border-white/10"/>
